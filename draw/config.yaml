@@ -51,7 +51,7 @@ parse_config:
     "&kp LG(N8)": Gui 8
     "&kp LG(N9)": Gui 9
 
-    "&magic_shift LSHFT 0": { "t": "Magic", "h": "Shift", "s": "2x: Caps" }
+    "&magic_shift LSHFT 0": { "t": "Sticky", "h": "Shift", "s": "2x: Caps" }
 
   trans_legend: { "t": "", "type": "trans" }
 
