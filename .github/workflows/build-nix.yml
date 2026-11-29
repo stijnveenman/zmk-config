@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    uses: urob/zmk-actions/.github/workflows/build-user-config.yml@main
+    uses: urob/zmk-actions/.github/workflows/build-user-config.yml@0c1263c75e851badc17025e7401a88d03b5afd14
     with:
       # Set to 'gnuarmemb' 'zephyr' or 'zephyr-full' (from fastest to
       # most compatible). ZMK Studio requires 'zephyr-full'.

@@ -38,7 +38,6 @@
 
 /* Homerow mods */
 
-// KEYS_L, KEYS_R and THUMBS are provided by zmk-helpers' key-labels header.
 
 #define MAKE_HRM(NAME, HOLD, TAP, TRIGGER_POS)                                 \
   ZMK_HOLD_TAP(NAME, bindings = <HOLD>, <TAP>; flavor = "balanced";            \

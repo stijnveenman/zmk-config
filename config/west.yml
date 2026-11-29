@@ -19,7 +19,6 @@
 manifest:
   defaults:
     remote: urob
-    # Modules are pinned to commits below; ZMK itself tracks main (Zephyr 4.1).
 
   remotes:
     - name: urob
@@ -30,28 +29,28 @@ manifest:
   projects:
     - name: zmk
       remote: zmkfirmware
-      revision: 08a86e6690e06399334f8f52eca558ff12a09fbd # main (2026-11-28)
+      revision: 08a86e6690e06399334f8f52eca558ff12a09fbd
       import: app/west.yml
 
     # ZMK modules
     - name: zmk-adaptive-key
       path: modules/zmk/adaptive-key
-      revision: e987227d625e8863343baf16bd11ff90310482a5 # main (2026-11-28)
+      revision: e987227d625e8863343baf16bd11ff90310482a5
     - name: zmk-auto-layer
       path: modules/zmk/auto-layer
-      revision: b50d514219c5ad61198f9a8be137c59d0674b11c # main (2026-11-28)
+      revision: b50d514219c5ad61198f9a8be137c59d0674b11c
     - name: zmk-helpers
       path: modules/zmk/helpers
-      revision: 7bcba18fc8df27303eb92a435d33ea870cc51f98 # main (2026-11-28)
+      revision: 7bcba18fc8df27303eb92a435d33ea870cc51f98
     - name: zmk-leader-key
       path: modules/zmk/leader-key
-      revision: 4745294d5f2bc12bbdf91471dd85bfbdbb35c47d # main (2026-11-28)
+      revision: 4745294d5f2bc12bbdf91471dd85bfbdbb35c47d
     - name: zmk-tri-state
       path: modules/zmk/tri-state
-      revision: c08969627245adeddbcdb6dfc1a4c167c04160e2 # main (2026-11-28)
+      revision: c08969627245adeddbcdb6dfc1a4c167c04160e2
     - name: zmk-unicode
       path: modules/zmk/unicode
-      revision: a1ee16236de5f912a57cd4fe619b0d63b94ea9e5 # main (2026-11-28)
+      revision: a1ee16236de5f912a57cd4fe619b0d63b94ea9e5
 
     # Only source necessary Zephyr modules. Remove this entire section to restore
     # the default (needed for less common hardware).

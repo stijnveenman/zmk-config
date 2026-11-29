@@ -53,7 +53,7 @@
           };
 
           shellHook = ''
-            export ZEPHYR_TOOLCHAIN_VARIANT=zephyr; # Avoids empty-variable `if()` error in Zephyr's FindZephyr-sdk with CMake >= 4.
+            export ZEPHYR_TOOLCHAIN_VARIANT=zephyr; # CMake >= 4 chokes on an empty value in FindZephyr-sdk
             export ZMK_BUILD_DIR=$(pwd)/.build;
             export ZMK_SRC_DIR=$(pwd)/zmk/app;
           '';
