@@ -1,25 +1,20 @@
-#undef ZMK_LEADER_SEQUENCE
-#define ZMK_LEADER_SEQUENCE(name, leader_bindings, leader_sequence) \
-    / { \
-        behaviors { \
-            leader: leader { \
-                compatible = "zmk,behavior-leader-key"; \
-                #binding-cells = <0>; \
-                ignore-keys = <LSHFT RSHFT>; \
-                leader_sequence_ ## name { \
-                    bindings = <leader_bindings>; \
-                    sequence = <leader_sequence>; \
-                }; \
-            }; \
-        }; \
+// Leader key, requires zmk-leader-key module. Triggered by the X + C combo.
+// Bootloader/reset act on the left half (the side the combo resolves on);
+// both halves can be reset from the Sys layer.
+
+/ {
+    behaviors {
+        leader: leader {
+            compatible = "zmk,behavior-leader-key";
+            #binding-cells = <0>;
+            ignore-keys = <LSHFT RSHFT>;
+
+            usb   { sequence = <U S B>;       bindings = <&out OUT_USB>; };
+            ble   { sequence = <B L E>;       bindings = <&out OUT_BLE>; };
+            btclr { sequence = <B T C>;       bindings = <&bt BT_CLR>; };
+            caps  { sequence = <C A P S>;     bindings = <&kp CAPS>; };
+            boot  { sequence = <B O O T>;     bindings = <&bootloader>; };
+            reset { sequence = <R E S E T>;   bindings = <&sys_reset>; };
+        };
     };
-
-ZMK_LEADER_SEQUENCE(gameto,     &to GAME,       G A)
-// BLE and USB
-#ifdef CONFIG_WIRELESS
-ZMK_LEADER_SEQUENCE(usb,        &out OUT_USB,   U S B)
-ZMK_LEADER_SEQUENCE(ble,        &out OUT_BLE,   B L E)
-#endif // CONFIG_WIRELESS
-ZMK_LEADER_SEQUENCE(reset,      &sys_reset,     R E S E T)
-ZMK_LEADER_SEQUENCE(boot,       &bootloader,    B O O T)
-
+};

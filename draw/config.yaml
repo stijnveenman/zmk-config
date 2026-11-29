@@ -10,63 +10,52 @@ parse_config:
     "&sys_reset": Reset
     "&bootloader": Boot
     "&caps_word": Caps Word
+    "&leader": Leader
 
     "&bt BT_SEL 0": BT 1
     "&bt BT_SEL 1": BT 2
     "&bt BT_SEL 2": BT 3
     "&bt BT_SEL 3": BT 4
+    "&bt BT_SEL 4": BT 5
+    "&bt BT_CLR": BT Clear
+    "&out OUT_TOG": USB/BLE
 
-    "&kp LC(INS)": Copy
+    "&kp LC(Z)": Undo
     "&kp LC(X)": Cut
+    "&kp LC(INS)": Copy
     "&kp LS(INS)": Paste
+    "&kp LC(LS(Z))": Redo
+    "&kp LC(BSPC)": Word Bspc
+    "&kp LC(DEL)": Word Del
 
+    "&swapper": Alt-Tab
+    "&kp LS(TAB)": Shift Tab
+
+    "&kp LA(F4)": Close Win
     "&kp LG(LC(LEFT))": Prev Desk
     "&kp LG(LC(RIGHT))": Next Desk
-    "&kp LG(LC(LS(A)))": Pin App
-    "&kp LG(LC(LS(Q)))": Pin Win
+    "&kp LG(TAB)": Task View
+    "&kp PSCRN": PrtSc
+    "&kp LG(LEFT)": Gui ←
+    "&kp LG(DOWN)": Gui ↓
+    "&kp LG(UP)": Gui ↑
+    "&kp LG(RIGHT)": Gui →
+    "&kp LG(N0)": Gui 0
+    "&kp LG(N1)": Gui 1
+    "&kp LG(N2)": Gui 2
+    "&kp LG(N3)": Gui 3
+    "&kp LG(N4)": Gui 4
+    "&kp LG(N5)": Gui 5
+    "&kp LG(N6)": Gui 6
+    "&kp LG(N7)": Gui 7
+    "&kp LG(N8)": Gui 8
+    "&kp LG(N9)": Gui 9
 
-    "&swapper": Next Win
-    "&kp LS(TAB)": Prev Win
-    "&dot_spc": Sentence
-    "&num_dance": { "t": "Numword", "s": "Sticky Num" }
-    "&magic_shift": { "t": Magic, "h": "Shift" }
-    "&smart_mouse": Smart Mouse
-    "&qexclhmr LALT 0": { "t": "?", "h": "Alt", s: "!" }
-    "&big_arrow": =>
-    "&small_arrow": ->
-
-    "&hml LS(LALT)TAB": Tab
-    "&hm_combo_ldr": Leader
-    "&hm_combo_ldrsh": Shift+Leader
-    "&hm_combo_lpar": { "t": "(", "right": "<" }
-    "&hm_combo_rpar": { "t": ")", "right": ">" }
-
-    "&mmv MOVE_UP": Mouse ↑
-    "&mmv MOVE_DOWN": Mouse ↓
-    "&mmv MOVE_LEFT": Mouse ←
-    "&mmv MOVE_RIGHT": Mouse →
-
-    "&msc SCRL_UP": Scroll ↑
-    "&msc SCRL_DOWN": Scroll ↓
-    "&msc SCRL_LEFT": Scroll ←
-    "&msc SCRL_RIGHT": Scroll →
-
-    "&mkp LCLK": Left Click
-    "&mkp RCLK": Right Click
-    "&mkp MCLK": Middle Click
-    "&mkp MB4": Back Click
-    "&mkp MB5": Forward Click
+    "&magic_shift LSHFT 0": { "t": "Magic", "h": "Shift", "s": "2x: Caps" }
 
   trans_legend: { "t": "", "type": "trans" }
 
-  zmk_combos:
-    combo_cut: { align: bottom, o: 0.15 }
-    combo_ldrsh: { align: top, o: 1.35 }
-
-    combo_lt: { hidden: true }
-    combo_gt: { hidden: true }
-    combo_lbrc: { hidden: true }
-    combo_rbrc: { hidden: true }
+  zmk_combos: {}
 
   zmk_keycode_map:
     # custom mappings
@@ -103,6 +92,8 @@ parse_config:
     C_VOL_DN: $$mdi:volume-medium$$
     C_NEXT: $$mdi:skip-forward$$
     C_PREV: $$mdi:skip-backward$$
+    C_BRI_UP: $$mdi:brightness-7$$
+    C_BRI_DN: $$mdi:brightness-5$$
 
     # defaults
     AMPERSAND: "&"

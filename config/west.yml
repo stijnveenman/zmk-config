@@ -45,9 +45,6 @@ manifest:
     - name: zmk-tri-state
       path: modules/zmk/tri-state
       revision: c08969627245adeddbcdb6dfc1a4c167c04160e2
-    - name: zmk-unicode
-      path: modules/zmk/unicode
-      revision: a1ee16236de5f912a57cd4fe619b0d63b94ea9e5
 
     # Only source necessary Zephyr modules. Remove this entire section to restore
     # the default (needed for less common hardware).

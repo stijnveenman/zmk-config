@@ -1,17 +1,15 @@
 #include <behaviors.dtsi>
-#include <behaviors/unicode.dtsi> // Requires zmk-unicode module.
 #include <zmk-helpers/helper.h> // Requires zmk-helpers module.
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/outputs.h>
 
 #define DEF 0
-#define SYM 1
-#define NAV 2
-#define FN 3
-#define NUM 4
+#define NAV 1
+#define SYM 2
+#define NUM 3
+#define WIN 4
 #define SYS 5
-#define GAME 6
 
 #define XXX &none
 #define ___ &trans
@@ -31,8 +29,7 @@
   quick-tap-ms = <QUICK_TAP_MS>;
 };
 
-/* Homerow mods */
-
+/* Timeless homerow mods (GASC) */
 
 #define MAKE_HRM(NAME, HOLD, TAP, TRIGGER_POS)                                 \
   ZMK_HOLD_TAP(NAME, bindings = <HOLD>, <TAP>; flavor = "balanced";            \
@@ -43,73 +40,48 @@
 MAKE_HRM(hml, &kp, &kp, KEYS_R THUMBS) // Left-hand HRMs.
 MAKE_HRM(hmr, &kp, &kp, KEYS_L THUMBS) // Right-hand HRMs.
 
-MAKE_HRM(hll, &mo, &kp, KEYS_R THUMBS) // Left-hand HRM momentary layer
-MAKE_HRM(hlr, &mo, &kp, KEYS_L THUMBS) // Left-hand HRM momentary layer
+/* Thumb keys */
 
-// Hack: Make HRM combos tap-only (cf, ZMK issue #544).
-#define ZMK_COMBO_8(NAME, TAP, POS, LAYERS, COMBO_MS, IDLE_MS, HOLD, SIDE)     \
-  MAKE_HRM(hm_combo_##NAME, &kp, TAP, SIDE THUMBS)                             \
-  ZMK_COMBO_6(NAME, &hm_combo_##NAME HOLD 0, POS, LAYERS, COMBO_MS, IDLE_MS)
+// Tap: space | Hold: nav. Resolves to space right away while typing.
+ZMK_HOLD_TAP(lt_spc, bindings = <&mo>, <&kp>; flavor = "balanced";
+             tapping-term-ms = <200>; quick-tap-ms = <QUICK_TAP_MS>;
+             require-prior-idle-ms = <150>;)
 
-/* Combos, leader key sequences */
+// Tap: sticky sym (next key only) | Hold: sym.
+ZMK_HOLD_TAP(sym_key, bindings = <&mo>, <&sl>; flavor = "hold-preferred";
+             tapping-term-ms = <200>; quick-tap-ms = <QUICK_TAP_MS>;)
 
-#include "combos.dtsi" // Must be sourced after HRM-combo hack.
-#include "leader.dtsi"
-
-/* Nav cluster */
-
-// Trigger tap-action on all interrupts.
-#define MT_CORE                                                                \
-  flavor = "tap-preferred";                                                    \
-  tapping-term-ms = <220>;                                                     \
-  quick-tap-ms = <220>;                                                        \
-  hold-trigger-key-positions = <0>;
-
-&mt { MT_CORE };
-
-ZMK_HOLD_TAP(mt_home, bindings = <&masked_home>, <&kp>; MT_CORE)
-ZMK_HOLD_TAP(mt_end, bindings = <&masked_end>, <&kp>; MT_CORE)
-
-#define NAV_LEFT  &mt_home 0   LEFT  // Tap: left  | Long-tap: start of line.
-#define NAV_RIGHT &mt_end 0    RIGHT // Tap: right | Long-tap: end   of line.
-#define NAV_UP    &mt LC(HOME) UP    // Tap: up    | Long-tap: start of doc.
-#define NAV_DOWN  &mt LC(END)  DOWN  // Tap: down  | Long-tap: end   of doc.
-#define NAV_BSPC  &mt LC(BSPC) BSPC  // Tap: bspc  | Long-tap: delete word bwd.
-#define NAV_DEL   &mt LC(DEL)  DEL   // Tap: del   | Long-tap: delete word fwd.
-
-// Mask CTRL on left/right hold to avoid accidental jumps to start/end of doc.
-#define MASK_MODS(NAME, MODS, BINDING)                                         \
-  ZMK_MOD_MORPH(NAME, bindings = <BINDING>, <BINDING>; mods = <MODS>;)
-
-MASK_MODS(masked_home, (MOD_LCTL), &kp HOME)
-MASK_MODS(masked_end,  (MOD_LCTL), &kp END)
-
-/* Magic-shift & num-layer */
-
-// Tap: sticky-shift |
-// Shift + tap/ double-tap: caps-word | Hold: shift.
-#define MAGIC_SHIFT &magic_shift LSHFT 0
+// Tap: repeat after a letter, else sticky shift | Double-tap: caps word |
+// Hold: shift.
 ZMK_HOLD_TAP(magic_shift, bindings = <&kp>, <&magic_shift_tap>;
              flavor = "balanced"; tapping-term-ms = <200>;
              quick-tap-ms = <QUICK_TAP_MS>;)
-ZMK_MOD_MORPH(magic_shift_tap, bindings = <&sk LSHIFT>, <&caps_word>;
+ZMK_MOD_MORPH(magic_shift_tap, bindings = <&shift_repeat>, <&caps_word>;
               mods = <(MOD_LSFT)>;)
+ZMK_ADAPTIVE_KEY(
+    shift_repeat, bindings = <&sk LSHFT>;
+    repeat {
+      trigger-keys = <A B C D E F G H I J K L M N O P Q R S T U V W X Y Z>;
+      bindings = <&key_repeat>;
+      max-prior-idle-ms = <1200>;
+      strict-modifiers;
+    };)
 
-&caps_word { // Mods deactivate caps-word, requires PR #1451. [TODO: rebase]
-  /delete-property/ ignore-modifiers;
-};
+#define SPC_NAV     &lt_spc NAV SPACE
+#define BSPC_NUM    &lt NUM BSPC
+#define SYM_KEY     &sym_key SYM SYM
+#define MAGIC_SHIFT &magic_shift LSHFT 0
 
-// Tap: lock/unlock num-layer | Hold: num-layer.
-#define SMART_NUM &smart_num NUM NUM
-ZMK_HOLD_TAP(smart_num, bindings = <&mo>, <&tog>; flavor = "balanced";
-             tapping-term-ms = <200>; quick-tap-ms = <QUICK_TAP_MS>;)
+/* Combos, leader key */
 
+#include "leader.dtsi"
+#include "combos.dtsi"
 
 /* Custom behaviors */
 
-// Alt+Tab swapper, requires tri-state module.
+// Alt+Tab swapper, requires tri-state module. Ends when nav is released.
 ZMK_TRI_STATE(swapper, bindings = <&kt LALT>, <&kp TAB>, <&kt LALT>;
-              ignored-key-positions = <LT2 RT2 RM1 RM2 RM3>;)
+              ignored-key-positions = <LT2 RM0 RM1 RM2 RM3>;)
 
 // Define mod-morph with a *single* mod trigger for less repetition.
 #define SIMPLE_MORPH(NAME, MOD, BINDING1, BINDING2)                            \
@@ -127,21 +99,23 @@ SIMPLE_MORPH(dot_inner_morph, CTL, &kp COLON, &kp GREATER_THAN)
 // Tap: qmark | Shift + tap: excl.
 SIMPLE_MORPH(qexcl, SFT, &kp QMARK, &kp EXCL)
 
-// Sticky shift + leader.
-ZMK_MACRO(leader_sft, bindings = <&sk LSHFT &leader>;)
+// Shortcuts (Windows/Linux).
+#define UNDO      &kp LC(Z)
+#define CUT       &kp LC(X)
+#define COPY      &kp LC(INS)
+#define PASTE     &kp LS(INS)
+#define REDO      &kp LC(LS(Z))
+#define WORD_BSPC &kp LC(BSPC)
+#define WORD_DEL  &kp LC(DEL)
+#define WIN_CLOSE &kp LA(F4)
+#define DSK_PREV  &kp LG(LC(LEFT))
+#define DSK_NEXT  &kp LG(LC(RIGHT))
+#define TASK_VIEW &kp LG(TAB)
 
-// Misc aliases.
-#define CANCEL    &kp K_CANCEL            // Cancel caps-word.
-#define DSK_PREV  &hmr LCTRL LG(LC(LEFT)) // Previous desktop.
-#define DSK_NEXT  &hmr LALT LG(LC(RIGHT)) // Next     desktop.
-#define VOL_DOWN  &hmr RSHFT C_VOL_DN
+/* Layers */
 
-// specific qexcl hmr 
-MAKE_HRM(qexclhmr, &kp, &qexcl, KEYS_L THUMBS) // Left-hand HRM momentary layer
-
-/* Keymap */
-
-ZMK_CONDITIONAL_LAYER(sys, FN SYM, SYS) // FN + SYM --> SYS.
+ZMK_CONDITIONAL_LAYER(win, NAV SYM, WIN) // NAV + SYM --> WIN.
+ZMK_CONDITIONAL_LAYER(sys, NUM SYM, SYS) // NUM + SYM --> SYS.
 
 #ifndef ZMK_BASE_LAYER
   #define ZMK_BASE_LAYER(name, LT, RT, LM, RM, LB, RB, LH, RH)                 \
@@ -150,84 +124,72 @@ ZMK_CONDITIONAL_LAYER(sys, FN SYM, SYS) // FN + SYM --> SYS.
 
 ZMK_BASE_LAYER(Base,
 //╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮ ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
-    &kp Q         &kp W         &kp E         &kp R         &kp T       ,   &kp Y         &kp U         &kp I         &kp O         &kp P,
+    &kp Q         &kp W         &kp E         &kp R         &kp T       ,   &kp Y         &kp U         &kp I         &kp O         &kp P       ,
 //├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    &hml LGUI A   &hll NAV S    &hml LSHFT D  &hml LCTRL F  &kp G       ,   &kp H         &hmr LCTRL J  &hmr RSHFT K  &hlr NAV L    &hmr LGUI SQT,
+    &hml LGUI A   &hml LALT S   &hml LSHFT D  &hml LCTRL F  &kp G       ,   &kp H         &hmr LCTRL J  &hmr RSHFT K  &hmr LALT L   &hmr LGUI SQT,
 //├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    &hml LALT Z   &kp X         &kp C         &kp V         &kp B       ,   &kp N         &kp M         &comma_morph  &dot_morph    &qexclhmr LALT 0,
+    &kp Z         &kp X         &kp C         &kp V         &kp B       ,   &kp N         &kp M         &comma_morph  &dot_morph    &qexcl      ,
 //╰─────────────┼─────────────┴─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┴───────────────────────────╯
-                                              SMART_NUM     &lt FN RET  ,   &lt SYM SPACE MAGIC_SHIFT
-//                                          ╰─────────────┴─────────────╯ ╰─────────────┴─────────────╯
-)
-
-ZMK_BASE_LAYER(Symbols,
-//╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮ ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
-    &kp GRAVE     &kp LT        &kp GT        &kp MINUS     &kp PIPE    ,   &kp CARET     &kp LBRC      &kp RBRC      &kp DOLLAR    &kp UNDER   ,
-//├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    &kp EXCL      &kp STAR      &kp SLASH     &kp EQUAL     &kp AMPS    ,   &kp HASH      &kp LPAR      &kp RPAR      &kp SEMI      &kp DQT     ,
-//├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    &kp TILDE     &kp PLUS      &kp LBKT      &kp RBKT      &kp PRCNT   ,   &kp AT        &kp COLON     &kp BSLH      &dot_morph    &kp APOS    ,
-//╰─────────────┼─────────────┴─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┴───────────────────────────╯
-                                              ___           ___         ,   ___           ___
+                                              BSPC_NUM      SPC_NAV     ,   SYM_KEY       MAGIC_SHIFT
 //                                          ╰─────────────┴─────────────╯ ╰─────────────┴─────────────╯
 )
 
 ZMK_BASE_LAYER(Nav,
 //╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮ ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
-    &kp LA(F4)    ___           &kp LS(TAB)   &swapper      ___         ,   &kp PG_UP     NAV_DEL       &kp PG_DN     NAV_BSPC       ___        ,
+    &kp ESC       XXX           &kp LS(TAB)   &swapper      &kp TAB     ,   &kp HOME      &kp PG_DN     &kp PG_UP     &kp END       &kp INS     ,
 //├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    &kp LG(N1)    &kp LG(N2)    &kp LG(N3)    &kp LG(N4)    &kp LG(N5)  ,   NAV_LEFT      NAV_DOWN      NAV_UP        NAV_RIGHT     &kp RET     ,
+    &sk LGUI      &sk LALT      &sk LSHFT     &sk LCTRL     XXX         ,   &kp LEFT      &kp DOWN      &kp UP        &kp RIGHT     &kp RET     ,
 //├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    &kp LG(N6)    &kp LG(N7)    &kp LG(N8)    &kp LG(N9)    &kp LG(N0)  ,   &kp INS       &kp TAB       NAV_RIGHT     ___           CANCEL      ,
-//╰─────────────┼─────────────┴─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┴───────────────────────────╯
-                                              ___           ___         ,   ___           MAGIC_SHIFT
-//                                          ╰─────────────┴─────────────╯ ╰─────────────┴─────────────╯
-)
-
-ZMK_BASE_LAYER(Fn,
-//╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮ ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
-    &kp F12       &kp F7        &kp F8        &kp F9        &swapper    ,   ___           &kp C_PREV    &kp C_VOL_UP  &kp C_NEXT    ___         ,
-//├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    &hml LGUI F11 &hml LALT F4  &hml LSHFT F5 &hml LCTRL F6 &kp LS(TAB) ,   DSK_PREV      ___           VOL_DOWN      DSK_NEXT      ___         ,
-//├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    &kp F10       &kp F1        &kp F2        &kp F3        ___         ,   ___           ___           ___           ___           ___         ,
-//╰─────────────┼─────────────┴─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┴───────────────────────────╯
-                                              ___           ___         ,   &kp C_MUTE    &kp C_PP
-//                                          ╰─────────────┴─────────────╯ ╰─────────────┴─────────────╯
-)
-
-ZMK_BASE_LAYER(Num,
-//╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮ ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
-    ___           ___           ___           ___           ___         ,   &kp SLASH     &kp N7        &kp N8        &kp N9        &kp MINUS   ,
-//├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    ___           ___           ___           ___           ___         ,   &kp STAR      &kp N4        &kp N5        &kp N6        &kp PLUS    ,
-//├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    ___           ___           ___           ___           ___         ,   &kp DOT       &kp N1        &kp N2        &kp N3        &kp RET     ,
-//╰─────────────┼─────────────┴─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┴───────────────────────────╯
-                                              ___           ___         ,   ___           &kp N0 
-//                                          ╰─────────────┴─────────────╯ ╰─────────────┴─────────────╯
-)
-
-ZMK_BASE_LAYER(Sys,
-//╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮ ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
-   &bt BT_SEL 0   &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_CLR,     ___           ___           ___           ___           ___         ,
-//├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    ___           ___           ___           ___           &bootloader ,   &bootloader   ___           ___           ___           ___         ,
-//├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    ___           ___           ___           ___           &sys_reset  ,   &sys_reset    ___           ___           ___           ___         ,
+    UNDO          CUT           COPY          PASTE         REDO        ,   WORD_BSPC     &kp BSPC      &kp DEL       WORD_DEL      XXX         ,
 //╰─────────────┼─────────────┴─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┴───────────────────────────╯
                                               ___           ___         ,   ___           ___
 //                                          ╰─────────────┴─────────────╯ ╰─────────────┴─────────────╯
 )
 
-ZMK_BASE_LAYER(Game,
+ZMK_BASE_LAYER(Sym,
 //╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮ ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
-    &kp ESC       &kp Q         &kp W         &kp E         &kp R       ,   &kp Y         &kp U         &kp I         &kp O         &kp T       ,
+    &kp GRAVE     &kp LT        &kp GT        &kp MINUS     &kp PIPE    ,   &kp CARET     &kp LBRC      &kp RBRC      &kp DOLLAR    &kp UNDER   ,
 //├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    &kp LSHIFT    &kp A         &kp S         &kp D         &kp F       ,   &kp H         &kp J         &kp K         &kp L         &kp G       ,
+    &kp EXCL      &kp STAR      &kp SLASH     &kp EQUAL     &kp AMPS    ,   &kp HASH      &kp LPAR      &kp RPAR      &kp SEMI      &kp DQT     ,
 //├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-    &kp TAB       &kp Z         &kp X         &kp C         &kp V       ,   &kp N         &kp M         &kp COMMA     &kp DOT       &kp B       ,
+    &kp TILDE     &kp PLUS      &kp LBKT      &kp RBKT      &kp PRCNT   ,   &kp AT        &kp COLON     &kp BSLH      &kp DOT       &kp SQT     ,
 //╰─────────────┼─────────────┴─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┴───────────────────────────╯
-                                              &kp LCTRL     &kp SPACE  ,    &kp RET        &kp LALT 
+                                              ___           ___         ,   ___           ___
+//                                          ╰─────────────┴─────────────╯ ╰─────────────┴─────────────╯
+)
+
+ZMK_BASE_LAYER(Num,
+//╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮ ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
+    &kp F12       &kp F7        &kp F8        &kp F9        XXX         ,   &kp SLASH     &kp N7        &kp N8        &kp N9        &kp MINUS   ,
+//├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
+    &kp F11       &kp F4        &kp F5        &kp F6        XXX         ,   &kp STAR      &kp N4        &kp N5        &kp N6        &kp PLUS    ,
+//├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
+    &kp F10       &kp F1        &kp F2        &kp F3        XXX         ,   &kp DOT       &kp N1        &kp N2        &kp N3        &kp RET     ,
+//╰─────────────┼─────────────┴─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┴───────────────────────────╯
+                                              ___           ___         ,   ___           &kp N0
+//                                          ╰─────────────┴─────────────╯ ╰─────────────┴─────────────╯
+)
+
+ZMK_BASE_LAYER(Win,
+//╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮ ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
+    WIN_CLOSE     DSK_PREV      TASK_VIEW     DSK_NEXT      &kp PSCRN   ,   XXX           &kp LG(N7)    &kp LG(N8)    &kp LG(N9)    XXX         ,
+//├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
+    &kp LGUI      &kp LALT      &kp LSHFT     &kp LCTRL     XXX         ,   XXX           &kp LG(N4)    &kp LG(N5)    &kp LG(N6)    XXX         ,
+//├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
+    &kp LG(LEFT)  &kp LG(DOWN)  &kp LG(UP)    &kp LG(RIGHT) XXX         ,   &kp LG(N0)    &kp LG(N1)    &kp LG(N2)    &kp LG(N3)    XXX         ,
+//╰─────────────┼─────────────┴─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┴───────────────────────────╯
+                                              ___           ___         ,   ___           ___
+//                                          ╰─────────────┴─────────────╯ ╰─────────────┴─────────────╯
+)
+
+ZMK_BASE_LAYER(Sys,
+//╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮ ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
+    &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4,   XXX           &kp C_PREV    &kp C_VOL_UP  &kp C_NEXT    &kp C_BRI_UP,
+//├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
+    XXX           XXX           XXX           XXX           &bootloader ,   &bootloader   &kp C_MUTE    &kp C_VOL_DN  &kp C_PP      &kp C_BRI_DN,
+//├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
+    &bt BT_CLR    &out OUT_TOG  XXX           XXX           &sys_reset  ,   &sys_reset    XXX           XXX           XXX           XXX         ,
+//╰─────────────┼─────────────┴─────────────┼─────────────┼─────────────┤ ├─────────────┼─────────────┼─────────────┴───────────────────────────╯
+                                              ___           ___         ,   ___           ___
 //                                          ╰─────────────┴─────────────╯ ╰─────────────┴─────────────╯
 )

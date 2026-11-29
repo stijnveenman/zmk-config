@@ -1,5 +1,11 @@
-<svg width="732" height="428" viewBox="0 0 732 428" class="keymap" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg width="732" height="395" viewBox="0 0 732 395" class="keymap" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <defs>/* start glyphs */
+<svg id="mdi:brightness-5">
+<svg xmlns="http://www.w3.org/2000/svg" id="mdi-brightness-5" viewBox="0 0 24 24"><path d="M12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18M20,15.31L23.31,12L20,8.69V4H15.31L12,0.69L8.69,4H4V8.69L0.69,12L4,15.31V20H8.69L12,23.31L15.31,20H20V15.31Z" /></svg>
+</svg>
+<svg id="mdi:brightness-7">
+<svg xmlns="http://www.w3.org/2000/svg" id="mdi-brightness-7" viewBox="0 0 24 24"><path d="M12,8A4,4 0 0,0 8,12A4,4 0 0,0 12,16A4,4 0 0,0 16,12A4,4 0 0,0 12,8M12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18M20,8.69V4H15.31L12,0.69L8.69,4H4V8.69L0.69,12L4,15.31V20H8.69L12,23.31L15.31,20H20V15.31L23.31,12L20,8.69Z" /></svg>
+</svg>
 <svg id="mdi:play-pause">
 <svg xmlns="http://www.w3.org/2000/svg" id="mdi-play-pause" viewBox="0 0 24 24"><path d="M3,5V19L11,12M13,19H16V5H13M18,5V19H21V5" /></svg>
 </svg>
@@ -88,25 +94,25 @@ text.footer {
 }
 
 /* styling for combo tap, and key non-tap label text */
-text.combo, text.hold, text.shifted, text.left, text.right {
+text.combo, text.hold, text.shifted, text.left, text.right, text.tl, text.tr, text.bl, text.br {
     font-size: 11px;
 }
 
-text.hold {
+text.hold, text.bl, text.br {
     text-anchor: middle;
     dominant-baseline: auto;
 }
 
-text.shifted {
+text.shifted, text.tl, text.tr {
     text-anchor: middle;
     dominant-baseline: hanging;
 }
 
-text.left {
+text.left, text.tl, text.bl {
     text-anchor: start;
 }
 
-text.right {
+text.right, text.tr, text.br {
     text-anchor: end;
 }
 
@@ -157,7 +163,7 @@ path.combo { stroke: #7f7f7f; }
 }</style>
 <g transform="translate(30, 0)" class="layer-Combos">
 <text x="0" y="28" class="label" id="Combos">Combos</text>
-<g transform="translate(0, 90)">
+<g transform="translate(0, 56)">
 <g transform="translate(28, 81)" class="key keypos-0">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 </g>
@@ -265,47 +271,17 @@ path.combo { stroke: #7f7f7f; }
 <text x="112" y="37" class="combo tap">Esc</text>
 </g>
 <g class="combo combopos-1">
-<rect rx="6" ry="6" x="98" y="80" width="28" height="26" class="combo"/>
-<text x="112" y="93" class="combo tap">Tab</text>
+<rect rx="6" ry="6" x="154" y="23" width="28" height="26" class="combo"/>
+<text x="168" y="36" class="combo tap">Tab</text>
 </g>
 <g class="combo combopos-2">
-<rect rx="6" ry="6" x="154" y="79" width="28" height="26" class="combo"/>
-<text x="168" y="92" class="combo tap">Leader</text>
+<rect rx="6" ry="6" x="98" y="136" width="28" height="26" class="combo"/>
+<text x="112" y="149" class="combo tap">Leader</text>
 </g>
 <g class="combo combopos-3">
-<path d="M140,-21 h-50 a6.0,6.0 0 0 0 -6.0,6.0 v98" class="combo"/>
-<path d="M140,-21 l0,86" class="combo"/>
-<path d="M140,-21 h50 a6.0,6.0 0 0 1 6.0,6.0 v96" class="combo"/>
-<rect rx="6" ry="6" x="126" y="-34" width="28" height="26" class="combo"/>
-<text x="140" y="-21" class="combo tap">
-<tspan x="140" dy="-0.6em">Shift+</tspan><tspan x="140" dy="1.2em">Leader</tspan>
-</text>
-</g>
-<g class="combo combopos-4">
-<path d="M140,195 h-50 a6.0,6.0 0 0 1 -6.0,-6.0 v-13" class="combo"/>
-<path d="M140,195 h50 a6.0,6.0 0 0 0 6.0,-6.0 v-14" class="combo"/>
-<rect rx="6" ry="6" x="126" y="182" width="28" height="26" class="combo"/>
-<text x="140" y="195" class="combo tap">Cut</text>
-</g>
-<g class="combo combopos-5">
-<rect rx="6" ry="6" x="98" y="136" width="28" height="26" class="combo"/>
-<text x="112" y="149" class="combo tap">Copy</text>
-</g>
-<g class="combo combopos-6">
-<rect rx="6" ry="6" x="154" y="135" width="28" height="26" class="combo"/>
-<text x="168" y="148" class="combo tap">Paste</text>
-</g>
-<g class="combo combopos-7">
-<path d="M28,137 l0,-37" class="combo"/>
-<path d="M28,137 l0,37" class="combo"/>
-<rect rx="6" ry="6" x="14" y="124" width="28" height="26" class="combo"/>
-<text x="28" y="137" class="combo tap">Base</text>
-<text x="28" y="148" class="combo hold">toggle</text>
-</g>
-<g class="combo combopos-8">
-<rect rx="6" ry="6" x="14" y="96" width="28" height="26" class="combo"/>
-<text x="28" y="109" class="combo tap">Gui</text>
+<rect rx="6" ry="6" x="490" y="23" width="28" height="26" class="combo"/>
+<text x="504" y="36" class="combo tap">Enter</text>
 </g>
 </g>
 </g>
-<text x="702.0" y="400.0" class="footer">urob/zmk-config</text></svg>
+<text x="702.0" y="367.0" class="footer">urob/zmk-config</text></svg>
