@@ -36,9 +36,6 @@ manifest:
     - name: zmk-adaptive-key
       path: modules/zmk/adaptive-key
       revision: e987227d625e8863343baf16bd11ff90310482a5
-    - name: zmk-auto-layer
-      path: modules/zmk/auto-layer
-      revision: b50d514219c5ad61198f9a8be137c59d0674b11c
     - name: zmk-helpers
       path: modules/zmk/helpers
       revision: 7bcba18fc8df27303eb92a435d33ea870cc51f98

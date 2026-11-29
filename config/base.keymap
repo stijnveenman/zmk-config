@@ -1,5 +1,4 @@
 #include <behaviors.dtsi>
-#include <behaviors/num_word.dtsi> // Requires zmk-auto-layer module.
 #include <behaviors/unicode.dtsi> // Requires zmk-unicode module.
 #include <zmk-helpers/helper.h> // Requires zmk-helpers module.
 #include <dt-bindings/zmk/keys.h>
@@ -24,10 +23,6 @@
 &sk {
   release-after-ms = <900>;
   quick-release;
-};
-
-&sl { // Allow sticky mods to chord across sticky layers.
-  ignore-modifiers;
 };
 
 &lt {
@@ -89,7 +84,7 @@ ZMK_HOLD_TAP(mt_end, bindings = <&masked_end>, <&kp>; MT_CORE)
 MASK_MODS(masked_home, (MOD_LCTL), &kp HOME)
 MASK_MODS(masked_end,  (MOD_LCTL), &kp END)
 
-/* Magic-shift & auto-layers */
+/* Magic-shift & num-layer */
 
 // Tap: sticky-shift |
 // Shift + tap/ double-tap: caps-word | Hold: shift.
@@ -104,12 +99,10 @@ ZMK_MOD_MORPH(magic_shift_tap, bindings = <&sk LSHIFT>, <&caps_word>;
   /delete-property/ ignore-modifiers;
 };
 
-// Tap: num-word | double-tap: sticky num-layer | Hold: num-layer.
-#define SMART_NUM &smart_num NUM 0
-ZMK_HOLD_TAP(smart_num, bindings = <&mo>, <&num_dance>; flavor = "balanced";
+// Tap: lock/unlock num-layer | Hold: num-layer.
+#define SMART_NUM &smart_num NUM NUM
+ZMK_HOLD_TAP(smart_num, bindings = <&mo>, <&tog>; flavor = "balanced";
              tapping-term-ms = <200>; quick-tap-ms = <QUICK_TAP_MS>;)
-ZMK_TAP_DANCE(num_dance, bindings = <&num_word NUM>, <&sl NUM>;
-              tapping-term-ms = <200>;)
 
 
 /* Custom behaviors */
@@ -138,7 +131,7 @@ SIMPLE_MORPH(qexcl, SFT, &kp QMARK, &kp EXCL)
 ZMK_MACRO(leader_sft, bindings = <&sk LSHFT &leader>;)
 
 // Misc aliases.
-#define CANCEL    &kp K_CANCEL            // Cancel caps-word & auto-layers.
+#define CANCEL    &kp K_CANCEL            // Cancel caps-word.
 #define DSK_PREV  &hmr LCTRL LG(LC(LEFT)) // Previous desktop.
 #define DSK_NEXT  &hmr LALT LG(LC(RIGHT)) // Next     desktop.
 #define VOL_DOWN  &hmr RSHFT C_VOL_DN
